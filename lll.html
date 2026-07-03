@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор даты рождения - LED стиль</title>
+    <style>
+        /* ========== ГЛОБАЛЬНЫЕ СТИЛИ И ЦВЕТА ========== */
+        
+        /* Основной фон страницы - тёмно-серый */
+        body {
+            font-family: 'Courier New', monospace;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #1e1e1e;  /* Тёмно-серый фон */
+            color: #00ff00;       /* Зелёный цвет текста по умолчанию */
+        }
+        
+        /* Контейнер с LED-эффектом (неоновое свечение) */
+        .container {
+            background: #2d2d2d;    /* Серый фон контейнера */
+            padding: 30px;
+            border-radius: 10px;
+            /* Эффект неонового свечения (зелёный) */
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+        }
+        
+        /* Заголовок с неоновым эффектом */
+        h1 {
+            text-align: center;
+            color: #00ff00;            /* Ярко-зелёный */
+            text-shadow: 0 0 10px #00ff00;  /* Свечение */
+        }
+        
+        /* Группа полей ввода */
+        .input-group {
+            margin: 15px 0;
+        }
+        
+        /* Метки полей - голубой цвет */
+        label {
+            display: inline-block;
+            width: 100px;
+            font-weight: bold;
+            color: #00ff40;  /* Голубой цвет меток */
+        }
+        
+        /* Поля ввода - чёрный фон с зелёной рамкой */
+        input {
+            padding: 8px;
+            font-size: 16px;
+            background: #1e1e1e;        /* Тёмный фон */
+            border: 1px solid #00ff00;  /* Зелёная рамка */
+            color: #00ff00;             /* Зелёный текст */
+            border-radius: 5px;
+        }
+        
+        /* Фокус на поле ввода - жёлтое свечение */
+        input:focus {
+            outline: none;
+            border-color: #ffff00;      /* Жёлтая рамка */
+            box-shadow: 0 0 10px #ffff00; /* Жёлтое свечение */
+        }
+        
+        /* Кнопка - зелёная с чёрным текстом */
+        button {
+            background: #00ff00;    /* Ярко-зелёный фон */
+            color: #1e1e1e;         /* Тёмный текст */
+            padding: 10px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 20px;
+            width: 100%;
+        }
+        
+        /* Эффект наведения на кнопку - более тёмный зелёный + свечение */
+        button:hover {
+            background: #00cc00;         /* Тёмно-зелёный */
+            box-shadow: 0 0 10px #00ff00; /* Зелёное свечение */
+        }
+        
+        /* Блок с результатами */
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            background: #1e1e1e;    /* Тёмный фон */
+            border-radius: 5px;
+        }
+        
+        /* Общий стиль информационных блоков */
+        .info {
+            margin: 10px 0;
+            padding: 10px;
+            background: #2d2d2d;    /* Серый фон блока */
+            border-left: 3px solid #00ff00;  /* Зелёная полоса слева */
+        }
+        
+        /* Стиль для LED-дисплея */
+        .led {
+            font-family: 'Courier New', monospace;
+            background: #000000;     /* Чисто чёрный фон (как выключенное табло) */
+            padding: 20px;
+            border-radius: 5px;
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        /* Строки LED-дисплея - зелёный цвет (включённые сегменты) */
+        .led-line {
+            font-family: monospace;
+            white-space: pre;
+            margin: 0;
+            line-height: 1.2;
+            color: #00ff00;          /* Зелёный цвет звёздочек */
+            text-shadow: 0 0 5px #00ff00; /* Небольшое свечение */
+        }
+        
+        /* Стиль для сообщений об ошибке - красный цвет */
+        .error {
+            color: #ff4444;          /* Красный текст */
+            border-left-color: #ff4444; /* Красная полоса */
+        }
+        
+        /* Разделительная линия - зелёная */
+        hr {
+            border-color: #00ff00;   /* Зелёная линия */
+            margin: 20px 0;
+        }
+        
+        /* Анимация мерцания для LED (эффект настоящего табло) */
+        @keyframes blink {
+            0% { opacity: 1; }
+            50% { opacity: 0.8; }
+            100% { opacity: 1; }
+        }
+        
+        .led-line {
+            animation: blink 2s infinite;  /* Лёгкое мерцание */
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎂 Калькулятор даты рождения</h1>
+        
+        <div class="input-group">
+            <label>📅 День (1-31):</label>
+            <input type="number" id="day" min="1" max="31" placeholder="15">
+        </div>
+        
+        <div class="input-group">
+            <label>📆 Месяц (1-12):</label>
+            <input type="number" id="month" min="1" max="12" placeholder="8">
+        </div>
+        
+        <div class="input-group">
+            <label>📅 Год:</label>
+            <input type="number" id="year" min="1900" max="2026" placeholder="1990">
+        </div>
+        
+        <button onclick="calculate()">✨ Показать результат ✨</button>
+        
+        <div id="result" class="result" style="display: none;"></div>
+    </div>
+
+    <script>
+        /**
+        * ============================================
+        * ФУНКЦИИ ДЛЯ РАБОТЫ С ДАТАМИ
+        * ============================================
+        */
+        
+        /**
+        * Проверка корректности даты
+        * @param {number} day - день
+        * @param {number} month - месяц
+        * @param {number} year - год
+        * @returns {boolean} - true если дата существует
+        */
+        function isValidDate(day, month, year) {
+            // Создаём объект даты (месяц -1 потому что в JS январь = 0)
+            const date = new Date(year, month - 1, day);
+            // Проверяем совпадение - это отсекает 31 февраля и т.п.
+            return date.getFullYear() === year && 
+                   date.getMonth() === month - 1 && 
+                   date.getDate() === day;
+        }
+        
+        /**
+        * Определение дня недели по дате рождения
+        * @param {number} day - день
+        * @param {number} month - месяц
+        * @param {number} year - год
+        * @returns {string} - название дня недели
+        */
+        function getWeekday(day, month, year) {
+            const date = new Date(year, month - 1, day);
+            const weekdays = ['воскресенье', 'понедельник', 'вторник', 
+                              'среда', 'четверг', 'пятница', 'суббота'];
+            // getDay() возвращает 0-6 (0 = воскресенье)
+            return weekdays[date.getDay()];
+        }
+        
+        /**
+        * Проверка: високосный ли год?
+        * @param {number} year - год
+        * @returns {boolean} - true если високосный
+        */
+        function isLeapYear(year) {
+            // Алгоритм: делится на 4, но не на 100, или делится на 400
+            return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
+        }
+        
+        /**
+        * Вычисление точного возраста
+        * @param {number} day - день рождения
+        * @param {number} month - месяц рождения
+        * @param {number} year - год рождения
+        * @returns {number} - количество полных лет
+        */
+        function calculateAge(day, month, year) {
+            const birthDate = new Date(year, month - 1, day);
+            const today = new Date();
+            
+            // Базовая разница в годах
+            let age = today.getFullYear() - birthDate.getFullYear();
+            const monthDiff = today.getMonth() - birthDate.getMonth();
+            
+            // Корректировка, если день рождения ещё не наступил в этом году
+            if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+                age--;
+            }
+            
+            return age;
+        }
+        
+        /**
+        * Склонение слова "год" в зависимости от числа
+        * @param {number} age - возраст
+        * @returns {string} - "год", "года" или "лет"
+        */
+        function getAgeWord(age) {
+            const lastDigit = age % 10;
+            const lastTwoDigits = age % 100;
+            
+            // Особый случай: 11-14 лет
+            if (lastTwoDigits >= 11 && lastTwoDigits <= 14) {
+                return 'лет';
+            }
+            
+            // Правила русского языка
+            switch (lastDigit) {
+                case 1: return 'год';
+                case 2:
+                case 3:
+                case 4: return 'года';
+                default: return 'лет';
+            }
+        }
+        
+        /**
+        * ============================================
+        * ФУНКЦИИ ДЛЯ LED-ОТОБРАЖЕНИЯ
+        * ============================================
+        */
+        
+        /**
+        * Возвращает матрицу 5x5 для цифры (в стиле электронного табло)
+        * @param {string} digit - цифра от '0' до '9' или пробел ' '
+        * @returns {string[]} - массив из 5 строк
+        */
+        function getLedDigit(digit) {
+            // База шаблонов: '*' = включённый сегмент, ' ' = выключенный
+            const digits = {
+                '0': [' *** ', '*   *', '*   *', '*   *', ' *** '],
+                '1': ['  *  ', ' **  ', '  *  ', '  *  ', ' *** '],
+                '2': [' *** ', '   * ', ' *** ', '*    ', ' *** '],
+                '3': [' *** ', '   * ', ' *** ', '   * ', ' *** '],
+                '4': ['*   *', '*   *', ' *** ', '   * ', '   * '],
+                '5': [' *** ', '*    ', ' *** ', '   * ', ' *** '],
+                '6': [' *** ', '*    ', ' *** ', '*   *', ' *** '],
+                '7': [' *** ', '   * ', '  *  ', '  *  ', '  *  '],
+                '8': [' *** ', '*   *', ' *** ', '*   *', ' *** '],
+                '9': [' *** ', '*   *', ' *** ', '   * ', ' *** '],
+                ' ': ['     ', '     ', '     ', '     ', '     ']
+            };
+            return digits[digit] || digits[' '];
+        }
+        
+        /**
+        * Создаёт HTML-разметку для LED-отображения числа
+        * @param {string} numberStr - строка с числом (цифры и пробелы)
+        * @returns {string} - HTML код для вставки
+        */
+        function displayLedNumber(numberStr) {
+            // 5 строк будущего изображения
+            const lines = ['', '', '', '', ''];
+            
+            // Обрабатываем каждый символ
+            for (const char of numberStr) {
+                const digitLines = getLedDigit(char);
+                for (let i = 0; i < 5; i++) {
+                    lines[i] += digitLines[i] + '  '; // Пробел между цифрами
+                }
+            }
+            
+            // Формируем HTML
+            let html = '<div class="led">';
+            for (const line of lines) {
+                html += `<div class="led-line">${line}</div>`;
+            }
+            html += '</div>';
+            
+            return html;
+        }
+        
+        /**
+        * ============================================
+        * ОСНОВНАЯ ФУНКЦИЯ ПРОГРАММЫ
+        * ============================================
+        */
+        
+        function calculate() {
+            // Получаем значения из полей ввода
+            const day = parseInt(document.getElementById('day').value);
+            const month = parseInt(document.getElementById('month').value);
+            const year = parseInt(document.getElementById('year').value);
+            const resultDiv = document.getElementById('result');
+            
+            // ===== ВАЛИДАЦИЯ ВВОДА =====
+            
+            // Проверка: все ли поля заполнены числами?
+            if (isNaN(day) || isNaN(month) || isNaN(year)) {
+                resultDiv.innerHTML = '<div class="info error">❌ Ошибка: Введите корректные числовые значения!</div>';
+                resultDiv.style.display = 'block';
+                return;
+            }
+            
+            // Проверка: существует ли такая дата?
+            if (!isValidDate(day, month, year)) {
+                resultDiv.innerHTML = '<div class="info error">❌ Ошибка: Введена некорректная дата! (например, 31 февраля)</div>';
+                resultDiv.style.display = 'block';
+                return;
+            }
+            
+            // ===== ВЫЧИСЛЕНИЯ =====
+            
+            // 1. День недели
+            const weekday = getWeekday(day, month, year);
+            
+            // 2. Високосность
+            const leapYear = isLeapYear(year);
+            
+            // 3. Возраст
+            const age = calculateAge(day, month, year);
+            const ageWord = getAgeWord(age);
+            
+            // 4. Форматируем дату для LED: день и месяц всегда двумя цифрами
+            const dateStr = `${String(day).padStart(2, '0')} ${String(month).padStart(2, '0')} ${year}`;
+            
+            // ===== ФОРМИРОВАНИЕ ВЫВОДА =====
+            // Цвета в HTML определяются CSS-классами:
+            // - .info - голубая/зелёная полоса
+            // - .error - красный цвет
+            // - .led-line - зелёный цвет звёздочек с мерцанием
+            
+            let html = `
+                <div class="info">📅 День недели: <strong>${weekday}</strong></div>
+                <div class="info">📆 ${year} год ${leapYear ? '✅ был високосным' : '❌ не был високосным'}</div>
+                <div class="info">🎂 Вам сейчас <strong>${age} ${ageWord}</strong></div>
+                <hr>
+                <div style="text-align: center; font-weight: bold; margin: 10px 0; color: #ffff00;">
+                    ═══════ Ваша дата рождения на электронном табло ═══════
+                </div>
+            `;
+            
+            // Добавляем LED-отображение
+            html += displayLedNumber(dateStr);
+            
+            // Добавляем стилизованную подпись
+            html += `
+                <div style="text-align: center; margin-top: 10px; color: #00ccff; font-size: 12px;">
+                    * — включённый сегмент LED-дисплея
+                </div>
+            `;
+            
+            // Отображаем результат
+            resultDiv.innerHTML = html;
+            resultDiv.style.display = 'block';
+        }
+        
+        /**
+        * Добавляем обработчик клавиши Enter для удобства
+        * При нажатии Enter в любом поле ввода вызывается calculate()
+        */
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') calculate();
+            });
+        });
+    </script>
+</body>
+</html>
